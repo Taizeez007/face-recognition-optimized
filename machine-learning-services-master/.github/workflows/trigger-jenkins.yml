@@ -1,0 +1,23 @@
+name: Trigger Jenkins Pipeline
+
+on:
+  push:
+    branches:
+      - master  # Replace with the branch name you want to trigger on
+
+jobs:
+  trigger-jenkins:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Trigger Jenkins Job
+      env:
+        JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+        JENKINS_API_USER: ${{ vars.JENKINS_API_USER }}
+        JENKINS_JOB_TOKEN: ${{ secrets.JENKINS_JOB_TOKEN }}
+      run: |
+        JENKINS_URL="https://deploy.sunfi.co"
+        JENKINS_JOB_NAME="deploy-ai-ml-service"
+
+        # Trigger the Jenkins job
+        curl -u "$JENKINS_API_USER:$JENKINS_API_TOKEN" -X POST "$JENKINS_URL/job/$JENKINS_JOB_NAME/build?token=$JENKINS_JOB_TOKEN"
