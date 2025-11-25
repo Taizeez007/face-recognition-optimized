@@ -1,9 +1,11 @@
+
 from deepface.models.facial_recognition  import VGGFace
 import numpy as np
 from keras.models import Model, Sequential
 from keras.layers import Convolution2D, Flatten, Activation
 from keras.preprocessing import image
 import cv2
+import os
 
 
 class DeepFaceGenderModel():
@@ -11,16 +13,16 @@ class DeepFaceGenderModel():
         self.model = self.loadModel()
 
     def predict_gender(self, face_image):
-        image_preprocesing = self.transform_face_array2gender_face(face_image)
-        gender_predictions = self.model.predict(image_preprocesing)[0,:]
+        image_preprocessing = self.transform_face_array2gender_face(face_image)
+        gender_predictions = self.model.predict(image_preprocessing)[0,:]
         if np.argmax(gender_predictions) == 0:
-            result_gender = "Woman"
+            result_gender = "Female"
         elif np.argmax(gender_predictions) == 1:
-            result_gender = "Man"
+            result_gender = "Male"
         return result_gender
 
     def loadModel(self):
-        model = VGGFace.baseModel()
+        model = VGGFace.base_model()
         #--------------------------
         classes = 2
         base_model_output = Sequential()
@@ -30,8 +32,9 @@ class DeepFaceGenderModel():
         #--------------------------
         gender_model = Model(inputs=model.input, outputs=base_model_output)
         #--------------------------
-        #load weights
-        gender_model.load_weights('models/gender_model_weights.h5')
+        # load weights
+        weights_path = os.path.join(os.path.dirname(__file__), "..", "..", "models", "gender_model_weights.h5")
+        gender_model.load_weights(weights_path)
         return gender_model
         #--------------------------
 
@@ -47,7 +50,10 @@ class DeepFaceGenderModel():
         return img_pixels
     
     
+    
+    
 
+    
 class HaarCascadeGenderModel():
     
     def __init__(self):
@@ -55,8 +61,8 @@ class HaarCascadeGenderModel():
         self.face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
         
         self.model = cv2.dnn.readNetFromCaffe(
-            'models/deploy_gender.prototxt',  # Gender classification model architecture
-            'models/gender_net.caffemodel'    # Gender classification model weights
+            os.path.join(os.path.dirname(__file__), "..", "..", "models", "deploy_gender.prototxt"),  # Gender classification model architecture
+            os.path.join(os.path.dirname(__file__), "..", "..", "models", "gender_net.caffemodel")   # Gender classification model weights
         )
         self.MODEL_MEAN_VALUES = (78.4263377603, 87.7689143744, 114.895847746)
         
@@ -84,6 +90,7 @@ class HaarCascadeGenderModel():
             try:
                 gender = gender_list[gender_preds[0].argmax()]
                 break
-            except:
+            except Exception as e:
+                # Log or handle specific exception if desired
                 continue
         return gender

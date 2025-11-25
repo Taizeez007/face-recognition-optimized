@@ -6,14 +6,16 @@ from keras.preprocessing import image
 import cv2
 
 
+import os
+
 class DeepFaceAgeModel():
     def __init__(self):
         self.model = self.loadModel()
         self.output_indexes = np.array([i for i in range(0, 101)])
     
     def predict_age(self,face_image):
-        image_preprocesing = self.transform_face_array2age_face(face_image)
-        age_predictions = self.model.predict(image_preprocesing )[0,:]
+        image_preprocessing = self.transform_face_array2age_face(face_image)
+        age_predictions = self.model.predict(image_preprocessing )[0,:]
         result_age = self.findApparentAge(age_predictions)
         return result_age
 
@@ -28,10 +30,10 @@ class DeepFaceAgeModel():
         #--------------------------
         age_model = Model(inputs=model.input, outputs=base_model_output)
         #--------------------------
-        #load weights
-        age_model.load_weights('models/age_model_weights.h5')
+        # load weights
+        weights_path = os.path.join(os.path.dirname(__file__), "..", "..", "models", "age_model_weights.h5")
+        age_model.load_weights(weights_path)
         return age_model
-        #--------------------------8
 
     def findApparentAge(self,age_predictions):
         apparent_age = np.sum(age_predictions * self.output_indexes)

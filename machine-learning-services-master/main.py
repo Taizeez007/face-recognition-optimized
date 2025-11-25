@@ -93,7 +93,7 @@ async def compare_faces(payload: CompareFacesSchema, db: Session = Depends(get_d
         # Load the images of the faces you want to compare
            image_of_person_1 = face_recognition.load_image_file(image_file_name_1)
            image_of_person_2 = face_recognition.load_image_file(image_file_name_2)
-        except FileExistsError:
+        except FileNotFoundError:
             raise Exception("Image file not found")
         except Exception as e:
             raise Exception("Error loading image")
@@ -113,9 +113,10 @@ async def compare_faces(payload: CompareFacesSchema, db: Session = Depends(get_d
         try:
             person_2_face_encoding = face_recognition.face_encodings(image_of_person_2)[0]
         except IndexError:
-            message = f"No face found in the image url: {payload.first_image_url}"
+            message = f"No face found in the image url: {payload.second_image_url}"
             logger.error(message)
             raise Exception(message)
+
 
         # Compare the face encodings to check if they match
         results = face_recognition.compare_faces([person_1_face_encoding], person_2_face_encoding)
@@ -126,7 +127,7 @@ async def compare_faces(payload: CompareFacesSchema, db: Session = Depends(get_d
             base64_string1 = base64.b64encode(image_file.read()).decode("utf-8")
 
         base64_string2 = ""
-        with open(image_file_name_1, "rb") as image_file:
+        with open(image_file_name_2, "rb") as image_file:
             # Encode the binary data as a Base64 string
             base64_string2 = base64.b64encode(image_file.read()).decode("utf-8")
 
@@ -149,10 +150,14 @@ async def compare_faces(payload: CompareFacesSchema, db: Session = Depends(get_d
         db.commit()
         db.refresh(_analysis)
     except Exception as err:
-        if image_file_name_1:
-            os.remove(image_file_name_1)
-        if image_file_name_2:
-            os.remove(image_file_name_2)
+        try:
+            if image_file_name_1 and os.path.exists(image_file_name_1):
+                os.remove(image_file_name_1)
+            if image_file_name_2 and os.path.exists(image_file_name_2):
+                os.remove(image_file_name_2)
+        except Exception as e:
+            logger.error(message=f"Error removing files: {str(e)}")
+
         logger.error(message=str(err))
         raise HTTPException(status_code=500, detail=str(err))
 
