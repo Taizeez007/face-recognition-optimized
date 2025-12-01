@@ -7,7 +7,7 @@ touch /src/logs/access.log
 tail -n 0 -f /src/logs/*.log &
 
 # Test if PORT is set or set it. Comment
-if [ -z "${PORT:-}" ]; then export PORT="5000"; fi
+if [ -z "${PORT:-}" ]; then export PORT="7000"; fi
 
 # Start Uvicorn processes with workers
 echo Starting Uvicorn.

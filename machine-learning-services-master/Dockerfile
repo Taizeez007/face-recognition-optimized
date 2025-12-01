@@ -1,5 +1,5 @@
 # Pull base image
-FROM python:3.8-bullseye
+FROM python:3.11-bullseye
 
 RUN apt-get -y update && \
     apt-get install -y --fix-missing \
@@ -37,9 +37,7 @@ WORKDIR /code/
 # Install dependencies
 COPY ./requirements.txt /code/requirements.txt
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt && \
-    pip install dlib deepface==0.0.93 keras Keras-Preprocessing tensorboard tensorboard-plugin-wit tensorflow tensorflow-estimator && \
-    pip install face-recognition
+    pip install -r requirements.txt
 
 # Set environment varibles
 ENV PYTHONDONTWRITEBYTECODE 1
