@@ -1,6 +1,7 @@
 services:  
   web:
     build: .
+    image: my-ml-service
     volumes:
       - .:/code
     env_file:
